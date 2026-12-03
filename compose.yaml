@@ -1,0 +1,60 @@
+x-app: &app
+  build:
+    context: .
+    target: service
+  environment: &client
+    PGHOST: db
+    PGDATABASE: cinema
+    PGUSER: cinema_app
+    PGPASSWORD: ${APP_PASSWORD:?Run scripts/configure.py}
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: cinema
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run scripts/configure.py}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./queries:/queries:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cinema"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *app
+    environment:
+      <<: *client
+      PGUSER: postgres
+      PGPASSWORD: ${DB_PASSWORD}
+      APP_PASSWORD: ${APP_PASSWORD}
+    command: ["python", "-m", "scripts.migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/openapi.json')"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  tests:
+    build:
+      context: .
+      target: tests
+    profiles: [test]
+    environment:
+      <<: *client
+      API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  data:
