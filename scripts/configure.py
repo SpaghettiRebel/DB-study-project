@@ -1,4 +1,5 @@
-"""Generate local Docker credentials once, without printing them."""
+"""Создание локальных паролей при первом запуске проекта."""
+
 import secrets
 from pathlib import Path
 

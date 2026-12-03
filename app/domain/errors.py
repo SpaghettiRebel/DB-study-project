@@ -1,18 +1,21 @@
+"""Ошибки предметной области, обрабатываемые на границе API."""
+
+
 class DomainError(Exception):
-    """A failure the caller can act on."""
+    """Базовая ошибка операции, о которой следует сообщить клиенту."""
 
 
 class NotFound(DomainError):
-    pass
+    """Запрошенная запись отсутствует."""
 
 
 class Forbidden(DomainError):
-    pass
+    """Пользователь не вправе выполнить действие."""
 
 
 class Conflict(DomainError):
-    pass
+    """Состояние данных не допускает запрошенную операцию."""
 
 
 class InvalidInput(DomainError):
-    pass
+    """Параметры операции не удовлетворяют её ограничениям."""

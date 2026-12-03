@@ -1,3 +1,5 @@
+"""Точка входа FastAPI для сервиса кинотеатра."""
+
 from fastapi import FastAPI
 from sqlalchemy.exc import DBAPIError
 
